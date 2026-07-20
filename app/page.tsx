@@ -6,6 +6,7 @@ import { SidePanel } from "@/components/side-panel"
 import { Gallery } from "@/components/gallery"
 import { MobileNav } from "@/components/mobile-nav"
 import { useLanguage, contact } from "@/lib/i18n"
+import { photos, photoPeriod } from "@/lib/photos"
 
 export default function Page() {
   const { t, lang } = useLanguage()
@@ -21,7 +22,7 @@ export default function Page() {
           <div className="mb-8 flex items-baseline justify-between">
             <h2 className="font-serif text-2xl md:text-3xl">{t.work.title}</h2>
             <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              {t.work.period}
+              {photoPeriod || t.work.period}
             </span>
           </div>
           <Gallery />
@@ -35,7 +36,7 @@ export default function Page() {
           <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-start md:gap-14">
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
               <Image
-                src="/gallery/portrait-02.png"
+                src={photos[0]?.src || "/placeholder.jpg"}
                 alt="Ariel Martel"
                 fill
                 sizes="(max-width: 768px) 100vw, 40vw"

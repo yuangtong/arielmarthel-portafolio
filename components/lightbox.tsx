@@ -2,8 +2,19 @@
 
 import { useCallback, useEffect } from "react"
 import Image from "next/image"
-import { X, ChevronLeft, ChevronRight } from "lucide-react"
-import type { Photo } from "@/lib/photos"
+import { X, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react"
+import { photoAlt, type Photo } from "@/lib/photos"
+import { useLanguage } from "@/lib/i18n"
+
+function formatDate(value: string, lang: "en" | "es") {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "Instagram"
+  return new Intl.DateTimeFormat(lang === "es" ? "es-PE" : "en-US", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date)
+}
 
 type LightboxProps = {
   photos: Photo[]
@@ -14,6 +25,7 @@ type LightboxProps = {
 
 export function Lightbox({ photos, index, onClose, onNavigate }: LightboxProps) {
   const photo = photos[index]
+  const { lang } = useLanguage()
 
   const goPrev = useCallback(() => {
     onNavigate((index - 1 + photos.length) % photos.length)
@@ -43,12 +55,12 @@ export function Lightbox({ photos, index, onClose, onNavigate }: LightboxProps) 
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${photo.title}, enlarged`}
+      aria-label={lang === "es" ? "Fotografía ampliada" : "Enlarged photograph"}
       className="fixed inset-0 z-50 flex flex-col bg-foreground/95 backdrop-blur-sm"
     >
       <div className="flex items-center justify-between px-4 py-4 md:px-8">
-        <span className="font-serif text-lg text-background md:text-xl">
-          {photo.title}
+        <span className="text-xs uppercase tracking-[0.2em] text-background/70">
+          {index + 1} / {photos.length}
         </span>
         <button
           type="button"
@@ -74,7 +86,7 @@ export function Lightbox({ photos, index, onClose, onNavigate }: LightboxProps) 
           <Image
             key={photo.id}
             src={photo.src || "/placeholder.svg"}
-            alt={`${photo.title} — ${photo.location}`}
+            alt={photoAlt(photo)}
             fill
             sizes="100vw"
             priority
@@ -92,12 +104,24 @@ export function Lightbox({ photos, index, onClose, onNavigate }: LightboxProps) 
         </button>
       </div>
 
-      <div className="flex items-center justify-center gap-3 px-4 py-5 text-xs uppercase tracking-[0.2em] text-background/60">
-        <span>{photo.category}</span>
-        <span aria-hidden="true">/</span>
-        <span>{photo.location}</span>
-        <span aria-hidden="true">/</span>
-        <span>{photo.year}</span>
+      <div className="max-h-[38vh] overflow-y-auto border-t border-background/10 px-5 py-5 text-background md:px-16">
+        <div className="mx-auto max-w-3xl">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-background/90 md:text-base">
+            {photo.caption || (lang === "es" ? "Fotografía de Ariel Martel" : "Photograph by Ariel Martel")}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs uppercase tracking-[0.16em] text-background/60">
+            <time dateTime={photo.publishedAt}>{formatDate(photo.publishedAt, lang)}</time>
+            <a
+              href={photo.permalink}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-background"
+            >
+              {lang === "es" ? "Ver en Instagram" : "View on Instagram"}
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   )

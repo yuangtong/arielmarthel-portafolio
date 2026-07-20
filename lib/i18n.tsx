@@ -8,8 +8,6 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import type { Category } from "@/lib/photos"
-
 export type Lang = "en" | "es"
 
 /** Public contact details for Ariel Martel. */
@@ -28,8 +26,6 @@ type Dict = {
   tagline: string
   nav: { work: string; about: string; contact: string }
   work: { title: string; period: string }
-  filterAll: string
-  categories: Record<Category, string>
   about: {
     kicker: string
     heading: string
@@ -60,14 +56,7 @@ const en: Dict = {
   tagline:
     "Photographer based in Lima, Peru. Capturing light and story across portraits, landscapes, streets, and structures.",
   nav: { work: "Work", about: "About", contact: "Contact" },
-  work: { title: "Selected Work", period: "2022 — 2024" },
-  filterAll: "All",
-  categories: {
-    Portraits: "Portraits",
-    Landscapes: "Landscapes",
-    Street: "Street",
-    Architecture: "Architecture",
-  },
+  work: { title: "Selected Work", period: "Instagram" },
   about: {
     kicker: "About",
     heading: "Photographs that hold a breath before the moment passes.",
@@ -101,14 +90,7 @@ const es: Dict = {
   tagline:
     "Fotógrafo radicado en Lima, Perú. Capturando luz e historias en retratos, paisajes, calles y arquitectura.",
   nav: { work: "Trabajo", about: "Sobre mí", contact: "Contacto" },
-  work: { title: "Trabajo Seleccionado", period: "2022 — 2024" },
-  filterAll: "Todo",
-  categories: {
-    Portraits: "Retratos",
-    Landscapes: "Paisajes",
-    Street: "Calle",
-    Architecture: "Arquitectura",
-  },
+  work: { title: "Trabajo Seleccionado", period: "Instagram" },
   about: {
     kicker: "Sobre mí",
     heading: "Fotografías que contienen el aliento antes de que el momento pase.",
@@ -154,9 +136,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    if (stored === "en" || stored === "es") {
-      setLangState(stored)
-    }
+    if (stored !== "en" && stored !== "es") return
+
+    const frame = window.requestAnimationFrame(() => setLangState(stored))
+    return () => window.cancelAnimationFrame(frame)
   }, [])
 
   useEffect(() => {
